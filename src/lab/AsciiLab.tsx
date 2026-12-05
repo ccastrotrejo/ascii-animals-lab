@@ -101,7 +101,7 @@ export function AsciiLab() {
       .catch((error: Error) => setStatus(`Couldn't list saved configs: ${error.message}`))
 
   useEffect(() => {
-    void refreshSaved()
+    if (import.meta.env.DEV) void refreshSaved()
   }, [])
 
   const current = frame % config.frameCount
@@ -240,27 +240,34 @@ export function AsciiLab() {
         </Section>
 
         <Section title="Save & load">
-          <div className="lab-control">
-            <label htmlFor="ctl-name">Name</label>
-            <input id="ctl-name" value={name} spellCheck={false} onChange={(e) => setName(e.target.value)} />
-            <button type="button" onClick={save}>
-              Save
-            </button>
-          </div>
-          <div className="lab-control">
-            <label htmlFor="ctl-load">Saved</label>
-            <select id="ctl-load" value={selected} onChange={(e) => setSelected(e.target.value)}>
-              <option value="">{saved.length ? 'Choose…' : 'Nothing saved yet'}</option>
-              {saved.map((entry) => (
-                <option key={entry} value={entry}>
-                  {entry}
-                </option>
-              ))}
-            </select>
-            <button type="button" onClick={load} disabled={!selected}>
-              Load
-            </button>
-          </div>
+          {!import.meta.env.DEV && (
+            <p className="lab-hint">Saving needs the local dev server: clone the repo and run `bun run dev`.</p>
+          )}
+          {import.meta.env.DEV && (
+            <>
+              <div className="lab-control">
+                <label htmlFor="ctl-name">Name</label>
+                <input id="ctl-name" value={name} spellCheck={false} onChange={(e) => setName(e.target.value)} />
+                <button type="button" onClick={save}>
+                  Save
+                </button>
+              </div>
+              <div className="lab-control">
+                <label htmlFor="ctl-load">Saved</label>
+                <select id="ctl-load" value={selected} onChange={(e) => setSelected(e.target.value)}>
+                  <option value="">{saved.length ? 'Choose…' : 'Nothing saved yet'}</option>
+                  {saved.map((entry) => (
+                    <option key={entry} value={entry}>
+                      {entry}
+                    </option>
+                  ))}
+                </select>
+                <button type="button" onClick={load} disabled={!selected}>
+                  Load
+                </button>
+              </div>
+            </>
+          )}
           <button type="button" onClick={() => setDraft(DEFAULT_CONFIG)}>
             Reset to defaults
           </button>
