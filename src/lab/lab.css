@@ -69,6 +69,8 @@ body {
 }
 
 .lab-panel {
+  /* Keep visually hidden control hints inside the scrollable panel. */
+  position: relative;
   overflow-y: auto;
   scrollbar-gutter: stable;
   padding: 16px 16px 24px;
