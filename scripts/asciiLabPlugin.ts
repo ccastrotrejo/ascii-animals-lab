@@ -7,14 +7,10 @@ import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { join, relative } from 'node:path'
 import type { Plugin } from 'vite'
+import { isValidName } from '../src/lab/presetName.ts'
 
 export const ASCII_LAB_API = '/__ascii-lab'
-const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const MAX_BODY_BYTES = 20 * 1024 * 1024
-
-export function isValidName(name: unknown): name is string {
-  return typeof name === 'string' && name.length <= 48 && NAME.test(name)
-}
 
 function send(res: ServerResponse, status: number, body: unknown) {
   res.statusCode = status
@@ -43,7 +39,8 @@ interface SaveBody {
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null
 
 function isSaveBody(body: unknown): body is SaveBody {
-  if (!isObject(body) || !isValidName(body.name) || !isObject(body.data) || !isObject(body.config)) return false
+  if (!isObject(body) || typeof body.name !== 'string' || !isValidName(body.name)) return false
+  if (!isObject(body.data) || !isObject(body.config)) return false
   const { data } = body
   const strings = (value: unknown) => Array.isArray(value) && value.length > 0 && value.every((v) => typeof v === 'string')
   return (
@@ -75,7 +72,7 @@ export function asciiLabPlugin(): Plugin {
 
           if (req.method === 'GET' && url.pathname === '/load') {
             const name = url.searchParams.get('name')
-            if (!isValidName(name)) return send(res, 400, { error: 'invalid name' })
+            if (name === null || !isValidName(name)) return send(res, 400, { error: 'invalid name' })
             const config = JSON.parse(await readFile(join(dir, `${name}.config.json`), 'utf8'))
             return send(res, 200, { config })
           }
